@@ -26,4 +26,4 @@ INSERT INTO auth_users VALUES (8, 'admin_weak', '$2a$10$yHzqVnYPX/B5ilvXHXFJrO0D
 INSERT INTO auth_users VALUES (9, 'admin_secure', '$2a$10$1WiFUNqUY/vHTzR2QtuMQuzCLK3aZEdjEUpqS4msXOevaCz7Wobe.', NULL, 'BCRYPT', 9, 'admin_secure@example.com', 'ADMIN');
 
 -- Level 10: BCrypt with a cost factor of 12
-INSERT INTO auth_users VALUES (10, 'admin_lowcost', '$2a$12$BiO43Ip7luSJ5WJBv.eqfu2sIUmHgDzndEOCzrKv8Pg8jj49wie8C', NULL, 'BCRYPT', 10, 'admin_lowcost@example.com', 'ADMIN');
+INSERT INTO auth_users VALUES (10, 'admin_lowcost', '$2a$12$eBbnXDxfHJXHw6r0106h3eS0E3v1SwdE07SL1Droxzc4b49lq.BWy', NULL, 'BCRYPT', 10, 'admin_lowcost@example.com', 'ADMIN');
