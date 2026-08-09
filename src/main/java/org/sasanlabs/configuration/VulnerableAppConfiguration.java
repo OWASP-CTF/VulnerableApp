@@ -46,9 +46,11 @@ public class VulnerableAppConfiguration {
     private static final String I18N_MESSAGE_FILE_LOCATION = "classpath:i18n/messages";
     private static final String ATTACK_VECTOR_PAYLOAD_PROPERTY_FILES_LOCATION_PATTERN =
             "classpath:/attackvectors/*.properties";
-    private static final List<String> MAX_FILE_UPLOAD_SIZE_OVERRIDE_PATHS =
+    private static final List<String> BOUNDED_MULTIPART_OVERRIDE_PATHS =
             Arrays.asList(
                     "/" + UnrestrictedFileUpload.CONTROLLER_PATH + "/" + LevelConstants.LEVEL_9);
+    private static final long LEVEL_9_MAX_FILE_BYTES = 2L * 1024 * 1024;
+    private static final long LEVEL_9_MAX_REQUEST_BYTES = 3L * 1024 * 1024;
 
     /**
      * Will Inject MessageBundle into messageSource bean.
@@ -186,28 +188,25 @@ public class VulnerableAppConfiguration {
     }
 
     /**
-     * Customized MultipartFilter bean disables default max upload size for multipart files and
-     * their overall requests, for select paths. See {@link
-     * UnrestrictedFileUpload#getVulnerablePayloadLevel10()} for usage.
+     * Lets the level-9 controller return its normal invalid-input response for a file just over its
+     * one-megabyte business limit, while keeping parsing itself bounded against resource
+     * exhaustion.
      */
     @Bean
     @Order(0)
     public MultipartFilter multipartFilter() {
-        class MaxUploadSizeOverrideMultipartFilter extends MultipartFilter {
+        class BoundedMultipartFilter extends MultipartFilter {
             @Override
             protected MultipartResolver lookupMultipartResolver(HttpServletRequest request) {
-                if (MAX_FILE_UPLOAD_SIZE_OVERRIDE_PATHS.contains(request.getServletPath())) {
+                if (BOUNDED_MULTIPART_OVERRIDE_PATHS.contains(request.getServletPath())) {
                     CommonsMultipartResolver multipart = new CommonsMultipartResolver();
-                    multipart.setMaxUploadSize(-1);
-                    multipart.setMaxUploadSizePerFile(-1);
+                    multipart.setMaxUploadSize(LEVEL_9_MAX_REQUEST_BYTES);
+                    multipart.setMaxUploadSizePerFile(LEVEL_9_MAX_FILE_BYTES);
                     return multipart;
-                } else {
-                    // returns default implementation
-                    return lookupMultipartResolver();
                 }
+                return lookupMultipartResolver();
             }
         }
-        ;
-        return new MaxUploadSizeOverrideMultipartFilter();
+        return new BoundedMultipartFilter();
     }
 }
